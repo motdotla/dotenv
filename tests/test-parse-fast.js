@@ -179,14 +179,38 @@ t.test('fast parse handles whitespace without consuming the next assignment', ct
 
 t.test('fast parse matches classic for colon newlines and export keys', ct => {
   const cases = [
-    { src: 'A:\nfoo', expected: { A: 'foo' } },
-    { src: 'A:\r\nfoo\nNEXT=ok', expected: { A: 'foo', NEXT: 'ok' } },
+    { src: 'A:\nfoo', expected: { A: '' } },
+    { src: 'A:\r\nfoo\nNEXT=ok', expected: { A: '', NEXT: 'ok' } },
     { src: 'export =value', expected: { export: 'value' } },
     { src: 'export\t=value', expected: { export: 'value' } },
     { src: 'export : value\nNEXT=ok', expected: { NEXT: 'ok' } },
     { src: 'export KEY=value', expected: { KEY: 'value' } },
     { src: 'export\nexport KEY=value', expected: { KEY: 'value' } },
     { src: 'export \n\nexport KEY=value\nNEXT=ok', expected: { KEY: 'value', NEXT: 'ok' } }
+  ]
+  for (const { src, expected } of cases) {
+    ct.same(dotenv.parse(src), expected, `classic: ${JSON.stringify(src)}`)
+    ct.same(dotenv.parse(src, { fast: true }), expected, `fast: ${JSON.stringify(src)}`)
+  }
+  ct.end()
+})
+
+t.test('an empty colon value does not consume the next line', ct => {
+  const cases = [
+    { src: 'A:\nB=2', expected: { A: '', B: '2' } },
+    { src: 'A: \nB=2', expected: { A: '', B: '2' } },
+    { src: 'A:\r\nB=2', expected: { A: '', B: '2' } },
+    { src: 'A:', expected: { A: '' } },
+    { src: 'A:\nB:\nC=3', expected: { A: '', B: '', C: '3' } },
+    { src: 'A:\n# comment\nB=2', expected: { A: '', B: '2' } },
+    { src: 'A:\n"q"', expected: { A: 'q' } },
+    { src: "A:\n'q'", expected: { A: 'q' } },
+    { src: 'A:\n`q`', expected: { A: 'q' } },
+    { src: 'A: value', expected: { A: 'value' } },
+    { src: 'A: value\nB=2', expected: { A: 'value', B: '2' } },
+    { src: 'A=value', expected: { A: 'value' } },
+    { src: 'A=\nB=2', expected: { A: '', B: '2' } },
+    { src: 'URL:http://x', expected: {} }
   ]
   for (const { src, expected } of cases) {
     ct.same(dotenv.parse(src), expected, `classic: ${JSON.stringify(src)}`)
