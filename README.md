@@ -101,6 +101,13 @@ pnpm add dotenv
 ```
 
 </details>
+<details><summary>vlt</summary><br>
+
+```sh
+vlt install dotenv
+```
+
+</details>
 <details><summary>deno</summary><br>
 
 ```sh
