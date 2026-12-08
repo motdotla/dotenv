@@ -18,7 +18,7 @@ export interface DotenvParseOptions {
    *
    * example: `require('dotenv').parse(src, { fast: true })`
    */
-  fast?: boolean;
+  fast?: boolean | string;
 }
 
 /**
@@ -63,7 +63,7 @@ export interface DotenvConfigOptions {
    *
    * example: `require('dotenv').config({ quiet: true })`
    */
-  quiet?: boolean;
+  quiet?: boolean | string;
 
   /**
    * Default: `false`
@@ -72,7 +72,7 @@ export interface DotenvConfigOptions {
    *
    * example: `require('dotenv').config({ debug: process.env.DEBUG })`
    */
-  debug?: boolean;
+  debug?: boolean | string;
 
   /**
    * Default: `false`
@@ -81,7 +81,7 @@ export interface DotenvConfigOptions {
    *
    * example: `require('dotenv').config({ override: true })`
    */
-  override?: boolean;
+  override?: boolean | string;
 
   /**
    * Default: `false`
@@ -90,7 +90,7 @@ export interface DotenvConfigOptions {
    *
    * example: `require('dotenv').config({ fast: true })`
    */
-  fast?: boolean;
+  fast?: boolean | string;
 
   /**
    * Default: `process.env`
@@ -122,7 +122,7 @@ export interface DotenvPopulateOptions {
    *
    * example: `require('dotenv').populate(processEnv, parsed, { debug: true })`
    */
-  debug?: boolean;
+  debug?: boolean | string;
 
   /**
    * Default: `false`
@@ -131,7 +131,7 @@ export interface DotenvPopulateOptions {
    *
    * example: `require('dotenv').populate(processEnv, parsed, { override: true })`
    */
-  override?: boolean;
+  override?: boolean | string;
 }
 
 export interface DotenvPopulateInput {

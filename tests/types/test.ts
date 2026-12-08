@@ -28,6 +28,18 @@ config({
   fast: true,
 });
 
+// At runtime, boolean options are parsed from strings too
+// (see parseBoolean in lib/config-options.js), so the types should
+// accept them - e.g. values coming from process.env.
+config({
+  debug: process.env.DEBUG,
+  quiet: "false",
+  override: "true",
+  fast: "true",
+});
+
+parse("test", { fast: "true" });
+
 // populate() should accept DotenvPopulateOptions (debug + override only),
 // not the broader DotenvConfigOptions
 const target: DotenvPopulateInput = {};
@@ -35,6 +47,7 @@ populate(target, { DB_HOST: "localhost" });
 populate(target, { DB_HOST: "localhost" }, { debug: true });
 populate(target, { DB_HOST: "localhost" }, { override: true });
 populate(target, { DB_HOST: "localhost" }, { debug: true, override: false });
+populate(target, { DB_HOST: "localhost" }, { debug: "true", override: "false" });
 
 // populate() preserves undefined values from DotenvPopulateInput in its result.
 const populated = populate({}, { OPTIONAL: undefined });
