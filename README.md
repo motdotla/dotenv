@@ -415,9 +415,9 @@ Yes! `dotenv.config()` returns an object representing the parsed `.env` file. Th
 
 ```js
 const dotenv = require('dotenv')
-const variableExpansion = require('dotenv-expand')
+const dotenvExpand = require('dotenv-expand')
 const myEnv = dotenv.config()
-variableExpansion(myEnv)
+dotenvExpand.expand(myEnv)
 ```
 
 </details>
