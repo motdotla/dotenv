@@ -105,3 +105,8 @@ t.equal(parsed.EXPORT_IS_DECLARED_WITH_SOME_VALUE, 'some_value', 'ignores export
 t.equal(parsed.EXPORT_IS_DECLARED_WITH_SOME_VALUE_SPACED, 'some_value', 'ignores export keyword and parses value with spacing')
 
 t.equal(parsed.EXPORT_IS_DECLARED_WITH_SOME_VALUE_AND_SPACING, 'some_value', 'ignores export keyword and parses value with spacing')
+
+const blankStart = process.hrtime.bigint()
+t.same(dotenv.parse('\n'.repeat(50000)), {}, 'parses a long run of blank lines')
+const blankMs = Number(process.hrtime.bigint() - blankStart) / 1e6
+t.ok(blankMs < 1000, `parses a long run of blank lines in linear time (took ${blankMs.toFixed(1)}ms)`)
