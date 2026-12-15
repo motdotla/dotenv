@@ -105,3 +105,16 @@ t.equal(parsed.EXPORT_IS_DECLARED_WITH_SOME_VALUE, 'some_value', 'ignores export
 t.equal(parsed.EXPORT_IS_DECLARED_WITH_SOME_VALUE_SPACED, 'some_value', 'ignores export keyword and parses value with spacing')
 
 t.equal(parsed.EXPORT_IS_DECLARED_WITH_SOME_VALUE_AND_SPACING, 'some_value', 'ignores export keyword and parses value with spacing')
+
+t.test('parses long runs of blank lines in linear time', t => {
+  for (const [name, newline] of [['LF', '\n'], ['LS', '\u2028'], ['PS', '\u2029']]) {
+    const src = newline.repeat(40000)
+    const start = process.hrtime.bigint()
+    const parsed = dotenv.parse(src)
+    const elapsedMs = Number(process.hrtime.bigint() - start) / 1e6
+
+    t.same(parsed, {}, `parses only ${name} to an empty object`)
+    t.ok(elapsedMs < 1000, `parsed 40,000 ${name} in ${elapsedMs.toFixed(1)}ms`)
+  }
+  t.end()
+})
