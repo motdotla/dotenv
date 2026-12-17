@@ -127,6 +127,24 @@ t.test('empty path environment variables load the default .env like config()', c
   ct.end()
 })
 
+t.test('does not expand ~ when it starts a file name', ct => {
+  const dir = ct.testdir({
+    cwd: { '~x.env': 'BASIC=cwd\n' },
+    home: { 'x.env': 'BASIC=home\n' }
+  })
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('DOTENV_')))
+  delete env.BASIC
+  const home = path.join(dir, 'home')
+  const result = cp.spawnSync(process.execPath, [
+    path.resolve(__dirname, '../dist/cli.cjs'), 'run', '-q', '-f', '~x.env',
+    process.execPath, '-e', 'console.log(process.env.BASIC)'
+  ], { cwd: path.join(dir, 'cwd'), encoding: 'utf8', env: { ...env, HOME: home, USERPROFILE: home } })
+
+  ct.equal(result.status, 0, result.stderr)
+  ct.equal(result.stdout, 'cwd\n')
+  ct.end()
+})
+
 t.test('preserves spaces, quotes, empty arguments, and shell metacharacters', ct => {
   const args = ['two words', 'a"quote', '', 'trailing\\', 'a&b', 'x|y', '<input>', '%PATH%', '!name!', '(value)', '^caret']
   const result = run([
