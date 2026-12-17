@@ -110,8 +110,9 @@ function parseRunArgs (args) {
   }
 }
 
+// Only a bare ~ or ~/ (~\ on Windows) means the home directory; ~name does not.
 function resolveHome (envPath) {
-  return envPath[0] === '~' ? path.join(os.homedir(), envPath.slice(1)) : envPath
+  return /^~(?:[\\/]|$)/.test(envPath) ? path.join(os.homedir(), envPath.slice(1)) : envPath
 }
 
 function resolveRunOptions (parsed) {

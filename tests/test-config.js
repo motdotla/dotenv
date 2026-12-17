@@ -210,6 +210,21 @@ t.test('takes option for path along with home directory char ~', ct => {
   ct.end()
 })
 
+t.test('does not expand ~ when it starts a file name', ct => {
+  const readFileSyncStub = sinon.stub(fs, 'readFileSync').returns('test=foo')
+  const homedirStub = sinon.stub(os, 'homedir').returns('/Users/dummy')
+
+  dotenv.config({ path: ['~.env', '~x.env'], processEnv: {}, quiet: true })
+
+  ct.equal(readFileSyncStub.args[0][0], '~.env')
+  ct.equal(readFileSyncStub.args[1][0], '~x.env')
+  ct.notOk(homedirStub.called)
+
+  homedirStub.restore()
+  readFileSyncStub.restore()
+  ct.end()
+})
+
 t.test('expands home directory paths in the path array', ct => {
   const readFileSyncStub = sinon.stub(fs, 'readFileSync').returns('FROM_HOME=home')
   const mockedHomedir = '/Users/dummy'
