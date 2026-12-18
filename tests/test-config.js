@@ -191,7 +191,7 @@ t.test('preserves file read errors for URL paths', ct => {
 
   ct.equal(env.error.code, 'ENOENT')
   ct.equal(env.error.message, readFileErrorMessage(fileUrl))
-  ct.ok(errorStub.calledWithMatch(`from ${path.relative(process.cwd(), envPath)}`))
+  ct.equal(errorStub.lastCall.args[0], '◇ injected env (0)')
   ct.end()
 })
 
@@ -407,10 +407,9 @@ t.test('path.relative fails somehow', ct => {
   errorStub = sinon.stub(console, 'error')
   const pathRelativeStub = sinon.stub(path, 'relative').throws(new Error('fail'))
 
-  const testPath = 'file:///tests/.env'
-  const env = dotenv.config({ path: testPath, debug: true })
+  const env = dotenv.config({ path: 'tests/.env', debug: true, processEnv: {} })
 
-  ct.equal(env.parsed.BASIC, undefined)
+  ct.equal(env.parsed.BASIC, 'basic')
   ct.equal(process.env.BASIC, undefined)
   ct.equal(env.error.message, 'fail')
 
@@ -418,6 +417,26 @@ t.test('path.relative fails somehow', ct => {
 
   pathRelativeStub.restore()
 
+  ct.end()
+})
+
+t.test('only lists successfully loaded files in the injection message', ct => {
+  errorStub = sinon.stub(console, 'error')
+  const valid = path.join('tests', '.env')
+  const result = dotenv.config({ path: ['tests/.env.missing', valid], processEnv: {}, quiet: false })
+
+  ct.equal(result.error.code, 'ENOENT')
+  ct.equal(result.parsed.BASIC, 'basic')
+  ct.equal(errorStub.lastCall.args[0], `◇ injected env (${Object.keys(result.parsed).length}) from ${valid}`)
+  ct.end()
+})
+
+t.test('omits the source when no files load', ct => {
+  errorStub = sinon.stub(console, 'error')
+  const result = dotenv.config({ path: 'tests/.env.missing', processEnv: {}, quiet: false })
+
+  ct.equal(result.error.code, 'ENOENT')
+  ct.equal(errorStub.lastCall.args[0], '◇ injected env (0)')
   ct.end()
 })
 
