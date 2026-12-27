@@ -1,4 +1,5 @@
 const cp = require('child_process')
+const fs = require('fs')
 const path = require('path')
 const t = require('tap')
 
@@ -100,6 +101,27 @@ for (const flags of fileSelections) {
     ct.end()
   })
 }
+
+t.test('file paths resolve .. after following directory symlinks', { skip: process.platform === 'win32' }, ct => {
+  const cwd = ct.testdir({
+    'settings.env': 'BASIC=wrong\n',
+    releases: {
+      'settings.env': 'BASIC=expected\n',
+      v2: {}
+    }
+  })
+  fs.symlinkSync('releases/v2', path.join(cwd, 'current'))
+
+  const result = cp.spawnSync(process.execPath, [
+    path.resolve(__dirname, '../dist/cli.cjs'), 'run', '-q', '--override',
+    '-f', 'current/../settings.env', '--', process.execPath, '-e', 'console.log(process.env.BASIC)'
+  ], { cwd, encoding: 'utf8' })
+
+  ct.equal(result.status, 0, result.stderr)
+  ct.equal(result.stdout, 'expected\n')
+  ct.equal(result.stderr, '')
+  ct.end()
+})
 
 t.test('file flags reject missing or empty lists', ct => {
   for (const flags of [['--file'], ['--file', '--'], ['--file='], ['-f='], ['-f', ', ,'], ['--file', '  ']]) {
