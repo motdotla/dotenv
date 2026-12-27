@@ -153,9 +153,9 @@ function loadEnvFiles (options) {
   }
 
   for (const filepath of options.paths) {
-    const resolvedPath = path.resolve(process.cwd(), resolveHome(filepath))
     try {
-      const parsed = dotenv.parse(fs.readFileSync(resolvedPath, { encoding: options.encoding }), { fast: options.fast })
+      // Let the filesystem resolve '..' after following any directory symlinks.
+      const parsed = dotenv.parse(fs.readFileSync(resolveHome(filepath), { encoding: options.encoding }), { fast: options.fast })
       dotenv.populate(parsedAll, parsed, populateOptions)
       loadedPaths.push(filepath)
     } catch (e) {
