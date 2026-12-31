@@ -105,3 +105,11 @@ t.equal(parsed.EXPORT_IS_DECLARED_WITH_SOME_VALUE, 'some_value', 'ignores export
 t.equal(parsed.EXPORT_IS_DECLARED_WITH_SOME_VALUE_SPACED, 'some_value', 'ignores export keyword and parses value with spacing')
 
 t.equal(parsed.EXPORT_IS_DECLARED_WITH_SOME_VALUE_AND_SPACING, 'some_value', 'ignores export keyword and parses value with spacing')
+
+for (const options of [undefined, { fast: true }]) {
+  const protoParsed = dotenv.parse('__proto__=keep\nA=1', options)
+  t.ok(Object.prototype.hasOwnProperty.call(protoParsed, '__proto__'), 'keeps __proto__ as an own key')
+  t.equal(protoParsed.__proto__, 'keep', 'keeps the __proto__ value')
+  t.same(Object.keys(protoParsed), ['__proto__', 'A'], 'lists __proto__ with the other keys')
+  t.equal(Object.getPrototypeOf(protoParsed), Object.prototype, 'does not change the prototype')
+}

@@ -154,3 +154,15 @@ t.test('throws OBJECT_REQUIRED instead of TypeError when processEnv is null', ct
     ct.equal(e.code, 'OBJECT_REQUIRED')
   }
 })
+
+t.test('keeps a __proto__ key in the target and returned object', ct => {
+  const processEnv = {}
+  const populated = dotenv.populate(processEnv, JSON.parse('{"__proto__":"keep","A":"1"}'))
+
+  ct.same(Object.keys(processEnv), ['__proto__', 'A'])
+  ct.equal(processEnv.__proto__, 'keep')
+  ct.same(Object.keys(populated), ['__proto__', 'A'])
+  ct.equal(populated.__proto__, 'keep')
+  ct.equal(Object.getPrototypeOf(processEnv), Object.prototype)
+  ct.end()
+})
