@@ -191,7 +191,9 @@ t.test('preserves file read errors for URL paths', ct => {
 
   ct.equal(env.error.code, 'ENOENT')
   ct.equal(env.error.message, readFileErrorMessage(fileUrl))
-  ct.ok(errorStub.calledWithMatch(`from ${path.relative(process.cwd(), envPath)}`))
+  // The missing file is not listed as a source in the injection message.
+  ct.ok(errorStub.calledWithMatch('◇ injected env (0)'))
+  ct.notOk(errorStub.calledWithMatch(`from ${path.relative(process.cwd(), envPath)}`))
   ct.end()
 })
 
@@ -430,6 +432,38 @@ t.test('displays the injected env message without tips', ct => {
 
   const shortPath = path.join('tests', '.env').replace(/[\\.]/g, '\\$&')
   ct.match(errorStub.firstCall.args[0], new RegExp(`^◇ injected env \\(\\d+\\) from ${shortPath}$`))
+  ct.end()
+})
+
+t.test('injected env message only lists files that were loaded', ct => {
+  ct.plan(3)
+  errorStub = sinon.stub(console, 'error')
+
+  const result = dotenv.config({
+    path: ['tests/.env.missing', 'tests/.env'],
+    processEnv: {},
+    quiet: false
+  })
+
+  ct.equal(result.error.code, 'ENOENT')
+  const shortPath = path.join('tests', '.env').replace(/[\\]/g, '\\\\')
+  ct.match(errorStub.firstCall.args[0], new RegExp(`^◇ injected env \\(\\d+\\) from ${shortPath}$`))
+  ct.notMatch(errorStub.firstCall.args[0], /\.env\.missing/)
+  ct.end()
+})
+
+t.test('injected env message omits source list when no file was loaded', ct => {
+  ct.plan(2)
+  errorStub = sinon.stub(console, 'error')
+
+  const result = dotenv.config({
+    path: ['tests/.env.missing'],
+    processEnv: {},
+    quiet: false
+  })
+
+  ct.equal(result.error.code, 'ENOENT')
+  ct.equal(errorStub.firstCall.args[0], '◇ injected env (0)')
   ct.end()
 })
 
